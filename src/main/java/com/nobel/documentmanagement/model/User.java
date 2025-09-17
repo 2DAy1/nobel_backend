@@ -1,7 +1,7 @@
 package com.nobel.documentmanagement.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.*;
 
 import java.util.List;
 
@@ -10,17 +10,26 @@ import java.util.List;
 public class User {
 
     @Id
+    @NotBlank(message = "Логін не може бути порожнім")
+    @Size(min = 3, max = 100, message = "Логін повинен бути від 3 до 100 символів")
+    @Pattern(regexp = "^[a-zA-Z0-9._-]+$", message = "Логін може містити тільки літери, цифри, крапки, підкреслення та дефіси")
     @Column(name = "login", length = 100)
     private String login;
 
     @NotBlank(message = "Ім'я не може бути порожнім")
+    @Size(min = 2, max = 100, message = "Ім'я повинно бути від 2 до 100 символів")
+    @Pattern(regexp = "^[а-яА-Яa-zA-Z\\s-']+$", message = "Ім'я може містити тільки літери, пробіли, дефіси та апострофи")
     @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;
 
     @NotBlank(message = "Прізвище не може бути порожнім")
+    @Size(min = 2, max = 100, message = "Прізвище повинно бути від 2 до 100 символів")
+    @Pattern(regexp = "^[а-яА-Яa-zA-Z\\s-']+$", message = "Прізвище може містити тільки літери, пробіли, дефіси та апострофи")
     @Column(name = "last_name", nullable = false, length = 100)
     private String lastName;
 
+    @Size(max = 100, message = "По батькові не може перевищувати 100 символів")
+    @Pattern(regexp = "^[а-яА-Яa-zA-Z\\s-']*$", message = "По батькові може містити тільки літери, пробіли, дефіси та апострофи")
     @Column(name = "second_name", length = 100)
     private String secondName;
 

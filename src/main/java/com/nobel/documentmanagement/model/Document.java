@@ -1,8 +1,7 @@
 package com.nobel.documentmanagement.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,6 +13,7 @@ public class Document {
     private Long id;
 
     @NotBlank(message = "Назва документа не може бути порожньою")
+    @Size(min = 3, max = 255, message = "Назва документа повинна бути від 3 до 255 символів")
     @Column(name = "title", nullable = false, length = 255)
     private String title;
 
@@ -23,6 +23,7 @@ public class Document {
     private DocumentType documentType;
 
     @NotBlank(message = "Тіло документа не може бути порожнім")
+    @Size(min = 10, max = 5000, message = "Тіло документа повинно бути від 10 до 5000 символів")
     @Column(name = "body", columnDefinition = "TEXT", nullable = false)
     private String body;
 

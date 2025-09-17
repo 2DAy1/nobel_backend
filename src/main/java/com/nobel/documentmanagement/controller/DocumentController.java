@@ -1,11 +1,15 @@
 package com.nobel.documentmanagement.controller;
 
+import com.nobel.documentmanagement.exception.DocumentNotFoundException;
 import com.nobel.documentmanagement.model.Document;
 import com.nobel.documentmanagement.model.DocumentType;
 import com.nobel.documentmanagement.model.User;
 import com.nobel.documentmanagement.repository.DocumentRepository;
 import com.nobel.documentmanagement.repository.UserRepository;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -15,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/documents")
@@ -41,16 +44,10 @@ public class DocumentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Document> updateDocument(
-            @PathVariable Long id, 
-            @RequestBody Map<String, Object> updates) {
-        try {
-            Optional<Document> documentOpt = documentRepository.findById(id);
-            
-            if (documentOpt.isEmpty()) {
-                return ResponseEntity.notFound().build();
-            }
-
-            Document document = documentOpt.get();
+            @PathVariable @Positive(message = "ID документа повинен бути позитивним числом") Long id, 
+            @RequestBody @Valid Map<String, Object> updates) {
+        Document document = documentRepository.findById(id)
+                .orElseThrow(() -> DocumentNotFoundException.withId(id));
 
             if (updates.containsKey("title")) {
                 document.setTitle((String) updates.get("title"));
@@ -61,67 +58,49 @@ public class DocumentController {
             if (updates.containsKey("body")) {
                 document.setBody((String) updates.get("body"));
             }
-            if (updates.containsKey("userLogin")) {
-                String userLogin = (String) updates.get("userLogin");
-                Optional<User> user = userRepository.findById(userLogin);
-                if (user.isPresent()) {
-                    document.setUser(user.get());
-                }
-            }
-            if (updates.containsKey("sign")) {
-                Boolean shouldSign = (Boolean) updates.get("sign");
-                if (shouldSign && !document.isSigned()) {
-                    document.sign();
-                }
-            }
-
-            Document updatedDocument = documentRepository.save(document);
-            return ResponseEntity.ok(updatedDocument);
-
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        if (updates.containsKey("userLogin")) {
+            String userLogin = (String) updates.get("userLogin");
+            User user = userRepository.findById(userLogin)
+                    .orElseThrow(() -> new RuntimeException("User with login " + userLogin + " not found"));
+            document.setUser(user);
         }
+        if (updates.containsKey("sign")) {
+            Boolean shouldSign = (Boolean) updates.get("sign");
+            if (shouldSign && !document.isSigned()) {
+                document.sign();
+            }
+        }
+
+        Document updatedDocument = documentRepository.save(document);
+        return ResponseEntity.ok(updatedDocument);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteDocument(@PathVariable Long id) {
-        try {
-            if (documentRepository.existsById(id)) {
-                documentRepository.deleteById(id);
-                return ResponseEntity.noContent().build();
-            } else {
-                return ResponseEntity.notFound().build();
-            }
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+    public ResponseEntity<Void> deleteDocument(@PathVariable @Positive(message = "ID документа повинен бути позитивним числом") Long id) {
+        if (!documentRepository.existsById(id)) {
+            throw DocumentNotFoundException.withId(id);
         }
+        documentRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/user/{username}")
-    public ResponseEntity<List<Document>> getDocumentsByUser(@PathVariable String username) {
-        try {
-            List<Document> documents = documentRepository.findByUserLogin(username);
-            return ResponseEntity.ok(documents);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+    public ResponseEntity<List<Document>> getDocumentsByUser(@PathVariable @NotBlank(message = "Логін користувача не може бути порожнім") String username) {
+        List<Document> documents = documentRepository.findByUserLogin(username);
+        return ResponseEntity.ok(documents);
     }
 
     @GetMapping("/user/{username}/signed/{signed}")
     public ResponseEntity<List<Document>> getDocumentsByUserAndSignedStatus(
-            @PathVariable String username, 
-            @PathVariable Boolean signed) {
-        try {
-            List<Document> documents;
-            if (signed) {
-                documents = documentRepository.findSignedDocumentsByUser(username);
-            } else {
-                documents = documentRepository.findUnsignedDocumentsByUser(username);
-            }
-            return ResponseEntity.ok(documents);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            @PathVariable @NotBlank(message = "Логін користувача не може бути порожнім") String username, 
+            @PathVariable @NotNull(message = "Статус підпису обов'язковий") Boolean signed) {
+        List<Document> documents;
+        if (signed) {
+            documents = documentRepository.findSignedDocumentsByUser(username);
+        } else {
+            documents = documentRepository.findUnsignedDocumentsByUser(username);
         }
+        return ResponseEntity.ok(documents);
     }
 
     @GetMapping("/date-range")
@@ -137,14 +116,10 @@ public class DocumentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Document> getDocumentById(@PathVariable Long id) {
-        try {
-            Optional<Document> document = documentRepository.findById(id);
-            return document.map(ResponseEntity::ok)
-                          .orElse(ResponseEntity.notFound().build());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+    public ResponseEntity<Document> getDocumentById(@PathVariable @Positive(message = "ID документа повинен бути позитивним числом") Long id) {
+        Document document = documentRepository.findById(id)
+                .orElseThrow(() -> DocumentNotFoundException.withId(id));
+        return ResponseEntity.ok(document);
     }
 
     @GetMapping

@@ -1,8 +1,10 @@
 package com.nobel.documentmanagement.controller;
 
+import com.nobel.documentmanagement.exception.DepartmentNotFoundException;
 import com.nobel.documentmanagement.model.Department;
 import com.nobel.documentmanagement.repository.DepartmentRepository;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,14 +46,10 @@ public class DepartmentController {
     }
 
     @GetMapping("/{departmentCode}")
-    public ResponseEntity<Department> getDepartmentById(@PathVariable String departmentCode) {
-        try {
-            Optional<Department> department = departmentRepository.findById(departmentCode);
-            return department.map(ResponseEntity::ok)
-                           .orElse(ResponseEntity.notFound().build());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+    public ResponseEntity<Department> getDepartmentById(@PathVariable @NotBlank(message = "Код відділу не може бути порожнім") String departmentCode) {
+        Department department = departmentRepository.findById(departmentCode)
+                .orElseThrow(() -> DepartmentNotFoundException.withCode(departmentCode));
+        return ResponseEntity.ok(department);
     }
 
     @PutMapping("/{departmentCode}")

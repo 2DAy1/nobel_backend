@@ -1,7 +1,7 @@
 package com.nobel.documentmanagement.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.*;
 
 import java.util.List;
 
@@ -10,10 +10,14 @@ import java.util.List;
 public class Department {
 
     @Id
+    @NotBlank(message = "Код відділу не може бути порожнім")
+    @Size(min = 2, max = 10, message = "Код відділу повинен бути від 2 до 10 символів")
+    @Pattern(regexp = "^[A-Z0-9]+$", message = "Код відділу може містити тільки великі літери та цифри")
     @Column(name = "department_code", length = 10)
     private String departmentCode;
 
     @NotBlank(message = "Назва відділу не може бути порожньою")
+    @Size(min = 3, max = 255, message = "Назва відділу повинна бути від 3 до 255 символів")
     @Column(name = "department_name", nullable = false, length = 255)
     private String departmentName;
 

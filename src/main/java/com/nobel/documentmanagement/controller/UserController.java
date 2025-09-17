@@ -1,10 +1,12 @@
 package com.nobel.documentmanagement.controller;
 
+import com.nobel.documentmanagement.exception.UserNotFoundException;
 import com.nobel.documentmanagement.model.Department;
 import com.nobel.documentmanagement.model.User;
 import com.nobel.documentmanagement.repository.DepartmentRepository;
 import com.nobel.documentmanagement.repository.UserRepository;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -56,14 +58,10 @@ public class UserController {
     }
 
     @GetMapping("/{login}")
-    public ResponseEntity<User> getUserById(@PathVariable String login) {
-        try {
-            Optional<User> user = userRepository.findById(login);
-            return user.map(ResponseEntity::ok)
-                      .orElse(ResponseEntity.notFound().build());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+    public ResponseEntity<User> getUserById(@PathVariable @NotBlank(message = "Логін користувача не може бути порожнім") String login) {
+        User user = userRepository.findById(login)
+                .orElseThrow(() -> UserNotFoundException.withLogin(login));
+        return ResponseEntity.ok(user);
     }
 
     @PutMapping("/{login}")
