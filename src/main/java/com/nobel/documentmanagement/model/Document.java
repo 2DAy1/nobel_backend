@@ -33,17 +33,17 @@ public class Document {
     @Column(name = "signed_date")
     private LocalDateTime signedDate;
 
-    @NotBlank(message = "Користувач документа обов'язковий")
-    @Column(name = "document_user", nullable = false, length = 100)
-    private String documentUser;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_login", nullable = false)
+    private User user;
     public Document() {
     }
 
-    public Document(String title, DocumentType documentType, String body, String documentUser) {
+    public Document(String title, DocumentType documentType, String body, User user) {
         this.title = title;
         this.documentType = documentType;
         this.body = body;
-        this.documentUser = documentUser;
+        this.user = user;
         this.createdDate = LocalDateTime.now();
     }
 
@@ -95,12 +95,12 @@ public class Document {
         this.signedDate = signedDate;
     }
 
-    public String getDocumentUser() {
-        return documentUser;
+    public User getUser() {
+        return user;
     }
 
-    public void setDocumentUser(String documentUser) {
-        this.documentUser = documentUser;
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public boolean isSigned() {
@@ -117,7 +117,7 @@ public class Document {
                 "id=" + id +
                 ", title='" + title + '\'' +
                 ", documentType=" + documentType +
-                ", documentUser='" + documentUser + '\'' +
+                ", user=" + (user != null ? user.getLogin() : null) +
                 ", createdDate=" + createdDate +
                 ", signedDate=" + signedDate +
                 ", isSigned=" + isSigned() +

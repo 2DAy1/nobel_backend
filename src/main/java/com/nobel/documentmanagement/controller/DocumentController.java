@@ -2,7 +2,9 @@ package com.nobel.documentmanagement.controller;
 
 import com.nobel.documentmanagement.model.Document;
 import com.nobel.documentmanagement.model.DocumentType;
+import com.nobel.documentmanagement.model.User;
 import com.nobel.documentmanagement.repository.DocumentRepository;
+import com.nobel.documentmanagement.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -22,6 +24,9 @@ public class DocumentController {
 
     @Autowired
     private DocumentRepository documentRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @PostMapping
     public ResponseEntity<Document> createDocument(@Valid @RequestBody Document document) {
@@ -56,8 +61,12 @@ public class DocumentController {
             if (updates.containsKey("body")) {
                 document.setBody((String) updates.get("body"));
             }
-            if (updates.containsKey("documentUser")) {
-                document.setDocumentUser((String) updates.get("documentUser"));
+            if (updates.containsKey("userLogin")) {
+                String userLogin = (String) updates.get("userLogin");
+                Optional<User> user = userRepository.findById(userLogin);
+                if (user.isPresent()) {
+                    document.setUser(user.get());
+                }
             }
             if (updates.containsKey("sign")) {
                 Boolean shouldSign = (Boolean) updates.get("sign");
@@ -91,7 +100,7 @@ public class DocumentController {
     @GetMapping("/user/{username}")
     public ResponseEntity<List<Document>> getDocumentsByUser(@PathVariable String username) {
         try {
-            List<Document> documents = documentRepository.findByDocumentUser(username);
+            List<Document> documents = documentRepository.findByUserLogin(username);
             return ResponseEntity.ok(documents);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
