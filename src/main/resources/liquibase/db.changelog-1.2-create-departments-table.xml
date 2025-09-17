@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1.2-create-departments-table" author="nobel">
+        <createTable tableName="departments" schemaName="be">
+            <column name="department_code" type="VARCHAR(10)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="department_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addCheckConstraint tableName="departments" schemaName="be"
+                           constraintName="chk_department_code_format"
+                           checkCondition="department_code ~ '^[A-Z0-9]+$'"/>
+
+        <addCheckConstraint tableName="departments" schemaName="be"
+                           constraintName="chk_department_name_length"
+                           checkCondition="LENGTH(department_name) >= 3 AND LENGTH(department_name) <= 255"/>
+
+        <rollback>
+            <dropTable tableName="departments" schemaName="be"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="1.2-create-departments-indexes" author="nobel">
+        <createIndex tableName="departments" schemaName="be" indexName="idx_departments_name">
+            <column name="department_name"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex tableName="departments" schemaName="be" indexName="idx_departments_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="1.2-insert-sample-departments" author="nobel">
+        <insert tableName="departments" schemaName="be">
+            <column name="department_code" value="IT"/>
+            <column name="department_name" value="Відділ інформаційних технологій"/>
+        </insert>
+
+        <insert tableName="departments" schemaName="be">
+            <column name="department_code" value="HR"/>
+            <column name="department_name" value="Відділ кадрів"/>
+        </insert>
+
+        <insert tableName="departments" schemaName="be">
+            <column name="department_code" value="FIN"/>
+            <column name="department_name" value="Фінансовий відділ"/>
+        </insert>
+
+        <insert tableName="departments" schemaName="be">
+            <column name="department_code" value="MKT"/>
+            <column name="department_name" value="Маркетинговий відділ"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="departments" schemaName="be">
+                <where>department_code IN ('IT', 'HR', 'FIN', 'MKT')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

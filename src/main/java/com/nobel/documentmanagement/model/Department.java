@@ -6,7 +6,7 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 
 @Entity
-@Table(name = "departments")
+@Table(name = "departments", schema = "be")
 public class Department {
 
     @Id

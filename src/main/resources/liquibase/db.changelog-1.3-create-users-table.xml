@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1.3-create-users-table" author="nobel">
+        <createTable tableName="users" schemaName="be">
+            <column name="login" type="VARCHAR(100)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="first_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="second_name" type="VARCHAR(100)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="department_code" type="VARCHAR(10)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="users" baseColumnNames="department_code"
+                                 constraintName="fk_users_department"
+                                 referencedTableName="departments" referencedColumnNames="department_code"
+                                 baseSchemaName="be" referencedSchemaName="be"/>
+
+        <addCheckConstraint tableName="users" schemaName="be"
+                           constraintName="chk_login_format"
+                           checkCondition="login ~ '^[a-zA-Z0-9._-]+$'"/>
+
+        <addCheckConstraint tableName="users" schemaName="be"
+                           constraintName="chk_first_name_format"
+                           checkCondition="first_name ~ '^[а-яА-Яa-zA-Z\\s-\']+$'"/>
+
+        <addCheckConstraint tableName="users" schemaName="be"
+                           constraintName="chk_last_name_format"
+                           checkCondition="last_name ~ '^[а-яА-Яa-zA-Z\\s-\']+$'"/>
+
+        <addCheckConstraint tableName="users" schemaName="be"
+                           constraintName="chk_second_name_format"
+                           checkCondition="second_name IS NULL OR second_name ~ '^[а-яА-Яa-zA-Z\\s-\']*$'"/>
+
+        <rollback>
+            <dropTable tableName="users" schemaName="be"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="1.3-create-users-indexes" author="nobel">
+        <createIndex tableName="users" schemaName="be" indexName="idx_users_department">
+            <column name="department_code"/>
+        </createIndex>
+
+        <createIndex tableName="users" schemaName="be" indexName="idx_users_last_name">
+            <column name="last_name"/>
+        </createIndex>
+
+        <createIndex tableName="users" schemaName="be" indexName="idx_users_first_name">
+            <column name="first_name"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex tableName="users" schemaName="be" indexName="idx_users_department"/>
+            <dropIndex tableName="users" schemaName="be" indexName="idx_users_last_name"/>
+            <dropIndex tableName="users" schemaName="be" indexName="idx_users_first_name"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="1.3-insert-sample-users" author="nobel">
+        <insert tableName="users" schemaName="be">
+            <column name="login" value="ivan.petrenko"/>
+            <column name="first_name" value="Іван"/>
+            <column name="last_name" value="Петренко"/>
+            <column name="second_name" value="Миколайович"/>
+            <column name="department_code" value="IT"/>
+        </insert>
+
+        <insert tableName="users" schemaName="be">
+            <column name="login" value="maria.kovalenko"/>
+            <column name="first_name" value="Марія"/>
+            <column name="last_name" value="Коваленко"/>
+            <column name="second_name" value="Олександрівна"/>
+            <column name="department_code" value="IT"/>
+        </insert>
+
+        <insert tableName="users" schemaName="be">
+            <column name="login" value="oleksandr.shevchenko"/>
+            <column name="first_name" value="Олександр"/>
+            <column name="last_name" value="Шевченко"/>
+            <column name="second_name" value="Ігорович"/>
+            <column name="department_code" value="IT"/>
+        </insert>
+
+        <insert tableName="users" schemaName="be">
+            <column name="login" value="anna.sydorenko"/>
+            <column name="first_name" value="Анна"/>
+            <column name="last_name" value="Сидоренко"/>
+            <column name="second_name" value="Володимирівна"/>
+            <column name="department_code" value="HR"/>
+        </insert>
+
+        <insert tableName="users" schemaName="be">
+            <column name="login" value="petro.melnyk"/>
+            <column name="first_name" value="Петро"/>
+            <column name="last_name" value="Мельник"/>
+            <column name="second_name" value="Сергійович"/>
+            <column name="department_code" value="FIN"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="users" schemaName="be">
+                <where>login IN ('ivan.petrenko', 'maria.kovalenko', 'oleksandr.shevchenko', 'anna.sydorenko', 'petro.melnyk')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="1.3-add-documents-foreign-key" author="nobel">
+        <addForeignKeyConstraint baseTableName="documents" baseColumnNames="user_login"
+                                 constraintName="fk_documents_user"
+                                 referencedTableName="users" referencedColumnNames="login"
+                                 baseSchemaName="be" referencedSchemaName="be"/>
+
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="documents" constraintName="fk_documents_user" baseSchemaName="be"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

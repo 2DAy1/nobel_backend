@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="1.1-create-documents-table" author="nobel">
+        <createTable tableName="documents" schemaName="be">
+            <column name="id" type="BIGSERIAL">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="document_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="body" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP">
+                <constraints nullable="false"/>
+                <defaultValueComputed value="CURRENT_TIMESTAMP"/>
+            </column>
+            <column name="signed_date" type="TIMESTAMP">
+                <constraints nullable="true"/>
+            </column>
+            <column name="user_login" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addCheckConstraint tableName="documents" schemaName="be"
+                           constraintName="chk_document_type"
+                           checkCondition="document_type IN ('VACATION_REQUEST', 'EMPLOYMENT_REQUEST', 'RESIGNATION_REQUEST', 'SICK_LEAVE_REQUEST', 'BUSINESS_TRIP_REQUEST', 'SALARY_REVIEW_REQUEST', 'EQUIPMENT_REQUEST', 'TRAINING_REQUEST', 'OTHER')"/>
+
+        <addCheckConstraint tableName="documents" schemaName="be"
+                           constraintName="chk_title_length"
+                           checkCondition="LENGTH(title) >= 3 AND LENGTH(title) <= 255"/>
+
+        <addCheckConstraint tableName="documents" schemaName="be"
+                           constraintName="chk_body_length"
+                           checkCondition="LENGTH(body) >= 10 AND LENGTH(body) <= 5000"/>
+
+        <rollback>
+            <dropTable tableName="documents" schemaName="be"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="1.1-create-documents-indexes" author="nobel">
+        <createIndex tableName="documents" schemaName="be" indexName="idx_documents_user_login">
+            <column name="user_login"/>
+        </createIndex>
+
+        <createIndex tableName="documents" schemaName="be" indexName="idx_documents_type">
+            <column name="document_type"/>
+        </createIndex>
+
+        <createIndex tableName="documents" schemaName="be" indexName="idx_documents_created_date">
+            <column name="created_date"/>
+        </createIndex>
+
+        <createIndex tableName="documents" schemaName="be" indexName="idx_documents_signed_date">
+            <column name="signed_date"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex tableName="documents" schemaName="be" indexName="idx_documents_user_login"/>
+            <dropIndex tableName="documents" schemaName="be" indexName="idx_documents_type"/>
+            <dropIndex tableName="documents" schemaName="be" indexName="idx_documents_created_date"/>
+            <dropIndex tableName="documents" schemaName="be" indexName="idx_documents_signed_date"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="1.1-insert-sample-documents" author="nobel">
+        <insert tableName="documents" schemaName="be">
+            <column name="title" value="Заява на відпустку"/>
+            <column name="document_type" value="VACATION_REQUEST"/>
+            <column name="body" value="Прошу надати мені щорічну відпустку з 15.01.2024 по 29.01.2024 року."/>
+            <column name="user_login" value="ivan.petrenko"/>
+        </insert>
+
+        <insert tableName="documents" schemaName="be">
+            <column name="title" value="Заява на приймання до роботи"/>
+            <column name="document_type" value="EMPLOYMENT_REQUEST"/>
+            <column name="body" value="Прошу розглянути мою кандидатуру на посаду Java Developer."/>
+            <column name="user_login" value="maria.kovalenko"/>
+        </insert>
+
+        <insert tableName="documents" schemaName="be">
+            <column name="title" value="Заява на обладнання"/>
+            <column name="document_type" value="EQUIPMENT_REQUEST"/>
+            <column name="body" value="Прошу надати мені новий робочий ноутбук для виконання завдань."/>
+            <column name="user_login" value="oleksandr.shevchenko"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="documents" schemaName="be">
+                <where>user_login IN ('ivan.petrenko', 'maria.kovalenko', 'oleksandr.shevchenko')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
